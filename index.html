@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telugu New Year 2027 game night</title>
+<meta name="claude:search" content="A party game dashboard for Telugu families welcoming 2027. Adults play Jeopardy, a Family Feud style game, charades, proverbs, emoji movies and antakshari; kids play riddles, true or false, odd one out, word jumble, Raju says and Who am I, with a shared team scoreboard.">
+<link href="https://fonts.googleapis.com/css2?family=Mandali&family=Ramabhadra&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1033;--card:#2a1b4a;--line:#4a3577;--ink:#fff6e6;--dim:#c5b6e0;--gold:#ffbe2e;--pink:#ff5c7a;--teal:#2ec4a9;--disp:'Ramabhadra',sans-serif;--body:'Mandali',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 var(--body);background-image:radial-gradient(var(--line) 1.2px,transparent 1.5px);background-size:34px 34px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px}
+button:hover{border-color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button.go{background:var(--gold);color:#2a1400;border-color:var(--gold)}
+input,select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+main,header{max-width:1100px;margin:auto;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.en{color:var(--dim);font-size:.85em;display:block}
+[hidden]{display:none!important}body.te-only .en{display:none}body.en-only .te{display:none}body.en-only .en{color:inherit;font-size:1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center}header h1{font-size:clamp(28px,6vw,54px);color:var(--gold)}
+#count{font-family:var(--disp);font-size:24px;color:var(--teal);font-variant-numeric:tabular-nums}
+#teams{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:14px}
+.team{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--pink);border-radius:12px;padding:10px}
+.team:nth-child(2){border-top-color:var(--teal)}.team:nth-child(3){border-top-color:var(--gold)}.team:nth-child(4){border-top-color:#8fb4ff}
+.team input{width:100%;text-align:center}.team b{font:400 34px var(--disp);display:block;font-variant-numeric:tabular-nums}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<canvas id="fx"></canvas>
+<svg id="toran" viewBox="0 0 1200 74" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<header>
+<svg class="muggu" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+<h1>Happy New Year 2027: Telugu family game night</h1>
+<div id="count"></div>
+</header>
+<main>
+<div id="pick" class="row mid">
+<a class="choose" href="#host"><i>🎙️</i><b>Host panel</b><span>For the person running the game. Shows every answer.</span></a>
+<a class="choose" href="#players"><i>📺</i><b>Players screen</b><span>For the TV or players. Answers stay hidden.</span></a>
+</div>
+<div id="app" hidden>
+<div class="hostonly">
+<div class="row mid"><b class="badge">HOST PANEL · keep this screen private</b></div>
+<div class="row mid" style="margin-top:10px"><button data-act="age" data-arg="kids">🧒 Kids</button><button data-act="age" data-arg="adults">🧑 Adults</button></div>
+<p class="mid" id="sync" aria-live="polite"></p>
+<div class="row mid">
+
+<button data-act="go" data-arg="home">All games</button><button data-act="addT">Add team</button><button data-act="remT">Remove team</button><button data-act="boom">Fireworks</button><button data-act="reset">Reset scores</button>
+</div>
+</div>
+<p class="mid"><b class="badge" id="age"></b></p>
+<div id="teams"></div>
+<div id="stage"></div>
+</div>
+</main>
+<style>
+.jwrap{overflow-x:auto}.j{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:6px}
+.j h3{font-size:17px;text-align:center;padding:8px;background:var(--line);border-radius:8px}
+.j button{font:400 28px var(--disp);color:var(--gold);min-height:72px}.j button.used{opacity:.25}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:18px;width:min(640px,92vw);text-align:center;padding:24px}
+dialog::backdrop{background:#0b0518d9}
+.q{font:400 clamp(22px,4vw,30px)/1.4 var(--disp);margin:12px 0}.a{color:var(--teal);font:400 26px var(--disp);margin:14px 0}
+.big{font:400 clamp(30px,8vw,64px)/1.3 var(--disp);text-align:center;margin:20px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.ans{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:62px}
+.strikes{font:400 44px var(--disp);color:var(--pink);min-height:60px}
+</style>
+<style>
+body{background:radial-gradient(900px 500px at 50% -80px,#6b2a6e 0,transparent 70%),radial-gradient(var(--line) 1.2px,transparent 1.5px) 0 0/34px 34px,linear-gradient(#1b1033,#150b29);background-attachment:fixed}
+#toran{display:block;width:100%;height:74px}
+header{position:relative;padding-top:4px}
+.muggu{position:absolute;left:50%;top:-20px;width:330px;height:330px;margin-left:-165px;opacity:.13;z-index:-1;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+header h1{font-size:clamp(30px,6.4vw,62px);background:linear-gradient(#fff3c4,#ffbe2e 55%,#ff7a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #5a1538);padding:6px 0}
+header h1 .en{font-size:.42em;color:var(--ink);letter-spacing:.04em}
+body.en-only header h1 .en{font-size:.8em}
+#count{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0;color:var(--ink)}
+#count div{min-width:82px;padding:8px 10px;border-radius:14px;background:#ffffff12;border:1px solid #ffbe2e66}
+#count b{display:block;font:400 36px var(--disp);color:var(--gold);line-height:1.2}
+#count small{font-size:14px;color:var(--dim)}
+button,select{border-radius:999px}
+button{transition:transform .15s,box-shadow .15s,border-color .15s}
+button.go{background:linear-gradient(#ffd25a,#ff9f1c);box-shadow:0 4px 0 #a85a00;font-weight:700}
+.team{border-top-width:1px;border:2px solid var(--pink);border-radius:20px;background:linear-gradient(160deg,#ff5c7a33,#2a1b4a 65%)}
+.team:nth-child(2){border-color:var(--teal);background:linear-gradient(160deg,#2ec4a933,#2a1b4a 65%)}
+.team:nth-child(3){border-color:var(--gold);background:linear-gradient(160deg,#ffbe2e33,#2a1b4a 65%)}
+.team:nth-child(4){border-color:#8fb4ff;background:linear-gradient(160deg,#8fb4ff33,#2a1b4a 65%)}
+.team input{background:transparent;border:0;border-bottom:1px dashed var(--line);font-family:var(--disp);font-size:20px}
+.team b{font-size:48px}
+#home{display:grid;gap:14px;grid-template-columns:repeat(6,1fr)}
+.tile{grid-column:span 2;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:200px;padding:22px;border:0;border-radius:24px;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 0 #0006}
+
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 24px #0008}
+.tile h2{color:#fff;font-size:28px;text-shadow:0 2px 6px #0006}
+.tile .en{color:#fff}
+.tile p{color:#fff;margin-top:8px}
+.tile i{font-style:normal;font-size:44px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;border:3px dotted #fff9;margin-bottom:12px}
+@media (max-width:700px){#home .tile{grid-column:span 6}}
+.panel{border-radius:26px;border:2px solid #ffbe2e88;background:linear-gradient(#34215c,#231540);box-shadow:0 12px 30px #0007}
+.j h3{background:linear-gradient(#b8326a,#7c2158);border-radius:12px;padding:12px 6px}
+.j button{border-radius:12px;background:linear-gradient(#3b2a8c,#241861);border:2px solid #6a55c9;box-shadow:0 4px 0 #0007;text-shadow:0 2px 0 #000}
+.j button:not(.used):hover{transform:scale(1.05)}
+.ans{border-radius:14px;background:linear-gradient(#3b2a8c,#241861);border:2px solid var(--gold);align-items:center;padding:10px 18px}
+.ans:not([data-o]){justify-content:center;font:400 30px var(--disp);color:var(--gold)}
+</style>
+<style>html{background:#150b29}body.playing #count,body.playing .muggu{display:none}body.playing header h1{font-size:28px}</style>
+<style>
+.mid{justify-content:center;text-align:center}
+.hostonly{display:none}body.host .hostonly{display:block}
+body.host #toran,body.host .muggu,body.host #count{display:none}body.host header h1{font-size:24px}
+.badge{background:var(--pink);color:#fff;border-radius:999px;padding:4px 14px}
+#sync{font-size:15px;color:var(--teal);margin:6px}
+#teams{margin:14px 0}.tname{font:400 22px var(--disp);text-align:center}.team{text-align:center}
+.choose{flex:1 1 260px;max-width:360px;text-decoration:none;color:var(--ink);border:2px solid var(--gold);border-radius:24px;padding:24px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:6px}
+.choose i{font-style:normal;font-size:52px}.choose b{font:400 28px var(--disp);color:var(--gold)}.choose:focus-visible{outline:3px solid var(--teal)}
+.gt{color:var(--gold);margin:12px 0}
+.key{border:2px dashed var(--teal);border-radius:14px;padding:10px;margin:14px auto;max-width:520px;font:400 26px var(--disp);color:var(--teal)}
+.key small{display:block;font:14px var(--body);color:var(--dim)}
+.j button small{display:block;font:12px var(--body);color:var(--teal)}
+.huge{font-size:clamp(28px,5vw,48px)}.big2{font-size:22px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:66px;padding:10px 18px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(#3b2a8c,#241861)}
+.slot.hid{justify-content:center;font:400 30px var(--disp);color:var(--gold)}
+.ans.shown{border-color:var(--teal);background:#12584f}
+body.players #home .tile{min-height:0}
+.tabs{margin:10px 0}
+.unseen{opacity:.35}
+</style>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const bi=(te,en)=>esc(en);
+const eng=a=>String(a).split(' · ').pop();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const D={"adults":{"J":[["Cinema",[["Which film's song \"Naatu Naatu\" won an Oscar?","RRR"],["Who directed Baahubali?","S. S. Rajamouli"],["Which 1932 film was the first Telugu talkie?","Bhakta Prahlada"],["Which actor is known as \"Megastar\"?","Chiranjeevi"],["Who wrote the lyrics of \"Naatu Naatu\"?","Chandrabose"]]],["Food",[["Which chutney is nicknamed \"Andhra Matha\"?","Gongura"],["Which paper-thin sweet is Atreyapuram famous for?","Pootharekulu"],["How many tastes are in Ugadi pachadi?","Six"],["Which coastal city is famous for its kaja?","Kakinada"],["Name the famous laddu of Bandar (Machilipatnam).","Bandar laddu (thokkudu laddu)"]]],["Festivals",[["Which festival is the Telugu New Year?","Ugadi"],["Name Telangana's festival of flowers.","Bathukamma"],["What is the bonfire day before Sankranti?","Bhogi"],["In which festival do women carry pots of offerings to Goddess Mahankali?","Bonalu"],["In which Telugu month does Ugadi fall?","Chaitra"]]],["Places",[["In which city is the Charminar?","Hyderabad"],["Name the hill shrine of Lord Venkateswara.","Tirumala"],["Where is the Thousand Pillar Temple?","Hanamkonda (Warangal)"],["Nagarjuna Sagar dam is on which river?","Krishna"],["Which temple town is famous for a hanging pillar?","Lepakshi"]]],["Literature",[["Whose poems end with \"Viswadabhirama Vinura Vema\"?","Vemana"],["Who are the Kavitrayam, the trio of poets?","Nannaya, Tikkana and Errana"],["Which king wrote Amuktamalyada?","Sri Krishnadevaraya"],["Who wrote Kanyasulkam?","Gurajada Apparao"],["Who was the first Telugu writer to win the Jnanpith?","Viswanatha Satyanarayana"]]],["Sports",[["Which Hyderabad badminton star has two Olympic medals?","P. V. Sindhu"],["Which wristy Hyderabad batter captained India in the 1990s?","Mohammad Azharuddin"],["Which Andhra weightlifter won bronze at the 2000 Olympics?","Karnam Malleswari"],["Which chess grandmaster from Andhra became women's world rapid champion?","Koneru Humpy"],["What did VVS Laxman score against Australia at Kolkata in 2001?","281"]]],["History",[["Which queen of the Kakatiya dynasty ruled from Warangal?","Rudrama Devi"],["Who designed the flag that became India's national flag?","Pingali Venkayya"],["Whose fast unto death led to the creation of Andhra State?","Potti Sriramulu"],["Which freedom fighter led the Rampa rebellion?","Alluri Sitarama Raju"],["On what date was Telangana formed?","2 June 2014"]]],["Music and dance",[["Which classical dance is named after a village in Andhra?","Kuchipudi"],["Which singer was fondly called SPB?","S. P. Balasubrahmanyam"],["Which poet-saint composed thousands of songs to Lord Venkateswara?","Annamacharya"],["Which composer is famous for the Pancharatna kritis?","Tyagaraja"],["Which devotee-composer is linked with the Bhadrachalam temple?","Bhakta Ramadasu"]]],["Nature",[["Which is the longest river flowing through the Telugu states?","Godavari"],["Which Hyderabad lake has a Buddha statue in the middle?","Hussain Sagar"],["Name the famous limestone caves near Araku.","Borra Caves"],["Which big freshwater lake in Andhra is known for pelicans?","Kolleru"],["Which port city is nicknamed the City of Destiny?","Visakhapatnam"]]],["Famous people",[["Which actor became Chief Minister and founded the Telugu Desam Party?","N. T. Rama Rao"],["Which Microsoft chief executive was born in Hyderabad?","Satya Nadella"],["Which Prime Minister of India was born in Telangana?","P. V. Narasimha Rao"],["Which President of India was the first Chief Minister of Andhra Pradesh?","Neelam Sanjiva Reddy"],["Which Andhra-born woman flew to space with Virgin Galactic in 2021?","Sirisha Bandla"]]]],"F":[["Name something you think of at Sankranti.",[["Kites",32],["Muggulu",26],["Ariselu and sweets",18],["Rooster fights",10],["Haridasu and decorated bull",8],["New clothes",6]]],["Name something every Telugu wedding has.",[["Jeelakarra bellam",30],["Mangalsutra",27],["Talambralu",21],["The feast",12],["Sannai music",6],["A sulking relative",4]]],["Name a question relatives ask at functions.",[["When is the wedding?",38],["What are you studying?",23],["What is your salary?",17],["Do you remember me?",12],["Have you put on weight?",6],["When are you going to America?",4]]],["Name a favourite tiffin.",[["Dosa",33],["Idli",24],["Pesarattu",19],["Puri",12],["Upma",7],["Punugulu",5]]],["Name something a Telugu meal must have.",[["Avakaya",31],["Curd",25],["Pappu",20],["Ghee",11],["Sambar or rasam",8],["Appadam",5]]],["Name something families do on New Year's Eve.",[["Cut a cake",34],["Watch TV specials",22],["Draw a muggu",18],["Eat biryani",14],["Send wishes",8],["Fall asleep early",4]]],["Name something a mother says every morning.",[["Wake up",40],["Eat your tiffin",28],["Take a bath",16],["Put the phone down",10],["You will be late",6]]],["Name something a father does on Sunday.",[["Sleep",34],["Read the newspaper",25],["Watch cricket",20],["Go to the market",13],["Wash the car",8]]],["Name something packed in a suitcase going to America.",[["Pickles",45],["Spice powders",22],["Sweets",16],["Pressure cooker",10],["Clothes",7]]],["Name something people do while waiting for a wedding muhurtam.",[["Gossip",33],["Take photos",28],["Check the phone",18],["Drink coffee",13],["Sneak food",8]]],["Name a reason a guest arrives late.",[["Traffic",46],["Getting ready",27],["Train was delayed",12],["Forgot the gift",9],["Overslept",6]]],["Name something relatives argue about.",[["Property",30],["Politics",28],["Film heroes",21],["Cricket",13],["Who cooks better",8]]],["Name a sweet made at festivals.",[["Ariselu",30],["Laddu",28],["Pootharekulu",18],["Bobbatlu",15],["Payasam",9]]],["Name something found in a Telugu kitchen.",[["Pressure cooker",30],["Grinder",26],["Pickle jar",21],["Spice box",15],["Tamarind",8]]],["Name something people do during a power cut.",[["Sit outside and chat",35],["Light a candle",25],["Use the phone torch",20],["Sleep",12],["Complain",8]]],["Name something people bargain for.",[["Vegetables",40],["Sarees",30],["Auto fare",18],["Flowers",7],["Furniture",5]]],["Name something you carry to the temple.",[["Coconut",38],["Flowers",27],["Bananas",17],["Camphor",11],["Incense sticks",7]]],["Name something seen at a village fair.",[["Giant wheel",34],["Bangle stalls",24],["Balloons",20],["Sweet shops",14],["Puppet show",8]]],["Name something a new son-in-law gets at Sankranti.",[["A feast",42],["New clothes",28],["Gold ring",15],["Vehicle",9],["Too much attention",6]]],["Name a film-night snack.",[["Popcorn",36],["Murukulu",22],["Mirchi bajji",20],["Chips",14],["Peanuts",8]]],["Name something that happens at a housewarming.",[["Puja",35],["Boiling milk",30],["Lunch",18],["House tour",10],["Gifts",7]]],["Name a job parents want their child to have.",[["Software engineer",40],["Doctor",32],["Government officer",17],["Lawyer",6],["Business owner",5]]],["Name something you see on the road in Hyderabad.",[["Traffic jam",38],["Auto rickshaws",25],["Flyovers",16],["Tea stalls",13],["Metro train",8]]],["Name a biryani side dish.",[["Raita",40],["Mirchi ka salan",30],["Onion slices",15],["Lemon",9],["Boiled egg",6]]],["Name something people do after a big lunch.",[["Take a nap",55],["Chew paan",18],["Watch TV",13],["Chat",9],["Walk",5]]],["Name something a Telugu film hero does.",[["Fights many villains",35],["Dances",27],["Delivers punch dialogues",22],["Saves the village",10],["Slow-motion entry",6]]],["Name something a grandmother gives.",[["Stories",34],["Sweets",27],["Pocket money",18],["Home remedies",13],["Blessings",8]]],["Name a summer favourite.",[["Mango",45],["Buttermilk",22],["Ice cream",16],["Sugarcane juice",10],["Palm fruit (thati munjalu)",7]]],["Name something that goes missing at home.",[["TV remote",40],["Keys",28],["Reading glasses",15],["Phone charger",12],["One slipper",5]]],["Name something people do at a birthday party.",[["Cut the cake",42],["Sing",22],["Take photos",18],["Give gifts",12],["Eat",6]]],["Name a reason someone misses a phone call.",[["Phone on silent",38],["Sleeping",27],["Driving",15],["Cooking",12],["Avoiding the caller",8]]],["Name something on a wedding invitation.",[["Couple's names",35],["Date and time",30],["Venue",20],["Parents' names",9],["God's picture",6]]],["Name something bought for Deepavali.",[["Crackers",44],["Diyas",24],["Sweets",18],["New clothes",9],["Gold",5]]],["Name something you do on a long train journey.",[["Eat",30],["Sleep",28],["Look out of the window",20],["Chat with strangers",14],["Watch videos",8]]],["Name a type of rice dish.",[["Pulihora",32],["Biryani",30],["Curd rice",20],["Lemon rice",11],["Pongal",7]]],["Name something that makes a relative proud.",[["A job in America",36],["Exam rank",28],["New house",18],["New car",11],["A wedding match",7]]],["Name something on a muggu at Sankranti.",[["Gobbemmalu",35],["Flowers",28],["Colours",20],["Kite design",10],["Happy Sankranti words",7]]],["Name something a neighbour borrows.",[["Curd starter",35],["Sugar",30],["Milk",16],["Ladder",11],["Newspaper",8]]],["Name a fruit offered in puja.",[["Banana",46],["Coconut",25],["Mango",13],["Apple",10],["Pomegranate",6]]],["Name something people forget when travelling.",[["Charger",36],["Toothbrush",26],["Tickets",16],["ID card",13],["Snacks",9]]],["Name something heard early in a village.",[["Rooster",42],["Temple songs",26],["Haridasu singing",14],["Cows",11],["Vendors",7]]],["Name something done to welcome guests.",[["Offer water",38],["Serve coffee or tea",30],["Offer food",18],["Give a seat",9],["Switch on the fan",5]]],["Name something in a bride's jewellery.",[["Necklace",32],["Bangles",28],["Vaddanam (waist belt)",18],["Jhumkas",14],["Nose ring",8]]],["Name a hot drink.",[["Filter coffee",40],["Tea",35],["Milk",13],["Soup",7],["Kashayam",5]]],["Name something a student says before exams.",[["I did not study",38],["Wish me luck",22],["The syllabus is huge",18],["One last revision",14],["I will start tomorrow",8]]],["Name something people do to fight the summer heat.",[["Run the cooler or AC",35],["Drink buttermilk",28],["Stay indoors",18],["Eat mangoes",11],["Sleep on the terrace",8]]],["Name something you find at a tea stall.",[["Tea",40],["Biscuits",25],["Political debate",18],["Newspaper",10],["Mirchi bajji",7]]],["Name a game played at home.",[["Carrom",32],["Ludo",26],["Cards",22],["Chess",12],["Ashta chamma",8]]],["Name something that is always too spicy.",[["Avakaya",40],["Andhra curry",28],["Mirchi bajji",18],["Biryani",9],["Chutney",5]]],["Name a New Year resolution.",[["Exercise",40],["Save money",25],["Use the phone less",17],["Study harder",11],["Wake up early",7]]]],"M":["Mayabazar","Missamma","Gundamma Katha","Sankarabharanam","Sagara Sangamam","Swathi Muthyam","Geethanjali","Siva","Aditya 369","Kshana Kshanam","Gang Leader","Jagadeka Veerudu Athiloka Sundari","Annamayya","Tholi Prema","Kushi","Murari","Okkadu","Arya","Athadu","Pokiri","Bommarillu","Happy Days","Arundhati","Magadheera","Eega","Dookudu","Gabbar Singh","Attarintiki Daredi","Manam","Baahubali","Pelli Choopulu","Fidaa","Arjun Reddy","Rangasthalam","Mahanati","Ala Vaikunthapurramuloo","Jathi Ratnalu","Pushpa","Sita Ramam","Balagam","Hanu-Man","Khaleja","Simhadri","Chatrapathi","Vikramarkudu","Julai","Srimanthudu","Jersey","Kalki 2898 AD","Sye Raa Narasimha Reddy"],"P":[["Win at home first","then win outside"],["They dug up a whole mountain","only to catch a rat"],["She cannot dance","so she blames the drum"],["The grapes out of reach","are sour"],["If it will not bend as a sapling","will it bend as a tree?"],["Distant hills","look smooth"],["The bird is small","but its call is mighty"],["If your tongue is kind","the whole town is kind to you"],["She cannot jump up to the hanging pot","but says she will leap to heaven"],["Why step in the mud","only to wash your feet later?"],["Whichever way the sun shines","hold your umbrella that way"],["Being poor in food","does not make you poor in dignity"],["Plastering the house for a festival","does not finish the festival"],["If the yam does not itch","why should the knife?"],["A half-filled pot","splashes the most"],["The frog in the well","knows nothing of the world"],["Start digging a well","only when the house is already on fire"],["For a sparrow","why use the weapon of Brahma?"],["The hand that gives","is greater than the hand that takes"],["A barking dog","does not bite"],["One stone","two birds"],["After crossing the river","he burns the raft"],["A tiger at home","but a cat outside"],["When someone shouts \"pumpkin thief\"","the guilty one checks his own shoulders"],["Even a blade of grass","helps a drowning person"],["A pot the mother-in-law breaks was old","a pot the daughter-in-law breaks was new"],["Like pouring rosewater","into ashes"],["Like reading the Ramayana all night","and then asking how Sita is related to Rama"],["Like blowing a conch","in front of a deaf person"],["A cat drinking milk with eyes closed","thinks nobody sees it"],["Like a monkey","holding a coconut"],["You cannot clap","with one hand"],["When the elephant passes","the dogs may bark"],["Like rubbing chilli powder","on a wound"],["Trying to cross the Godavari","by holding a dog's tail"],["A dog's tail","is always crooked"],["Even nectar in excess","becomes poison"],["Once your head is in the mortar","why fear the pestle?"],["Where there is no tree","the castor plant is a great tree"],["Like a fish","out of water"],["The lamp has darkness","right beneath it"],["Like adding ghee","to a fire"],["The one who climbs the tree","can be helped only so far"],["The tree in your own backyard","is not valued as medicine"],["When you have the pot of butter","why cry for ghee?"],["If the king wishes","is there any shortage of blows?"],["If the cow grazes in the field","will the calf graze on the bank?"],["Eat it again and again","and even neem tastes sweet"],["If you only sit and eat","even mountains will melt away"],["To the mother crow","her own chick is precious"]],"E":[["🪰","Eega"],["🏹🔥🌊🤝","RRR"],["⚔️🏔️👑","Baahubali"],["🪓🌲🔥","Pushpa"],["🐒💪⛰️","Hanu-Man"],["💌🪖🌸","Sita Ramam"],["🎓😄📅","Happy Days"],["🏠🧸❤️","Bommarillu"],["👵🏠❓🛣️","Attarintiki Daredi"],["🎶🐚","Sankarabharanam"],["⏳🚀3️⃣6️⃣9️⃣","Aditya 369"],["👰👀☕","Pelli Choopulu"],["💎💎🤣","Jathi Ratnalu"],["👸🎬✨","Mahanati"],["🌾🔊👂🏘️","Rangasthalam"],["🦁👑🚨","Simha"],["🗡️🐎⏳❤️","Magadheera"],["👻👸🔱","Arundhati"],["👨‍👩‍👦🔁🐶","Manam"],["🏡💰🚲","Srimanthudu"],["👮😎🎤","Gabbar Singh"],["🔫🕴️🚓","Pokiri"],["🏘️👤🎭🔫","Athadu"],["🤼‍♂️🏃‍♀️🏛️","Okkadu"],["💘📝🎓","Arya"],["🩺🥃💔","Arjun Reddy"],["👩‍🌾🌧️💃🇺🇸","Fidaa"],["🏏🧢👦","Jersey"],["⚰️🐦‍⬛👨‍👩‍👧","Balagam"],["🔮🤖🏜️","Kalki 2898 AD"],["🐚🌊💃🥁","Sagara Sangamam"],["💎🥛👶","Swathi Muthyam"],["🧙‍♂️🍛🎉","Mayabazar"],["🚲⛓️🎓🔥","Siva"],["👧💍👑🌍","Jagadeka Veerudu Athiloka Sundari"],["🙏🎼🛕","Annamayya"],["🤧💔⛰️","Geethanjali"],["👨‍⚖️👯‍♂️👮","Vikramarkudu"],["🏨🚪🎶🏠","Ala Vaikunthapurramuloo"],["💼💸🏃","Julai"],["🚢🌊🗡️👊","Chatrapathi"],["🐎⚔️🇬🇧","Sye Raa Narasimha Reddy"],["👨‍👩‍👧‍👦🌾🌺","Seethamma Vakitlo Sirimalle Chettu"],["🦌🎯🏚️","Kshana Kshanam"],["💍👨‍👩‍👧🐄","Murari"],["👁️👁️🚫🎖️","Raja the Great"],["🚂🤓🏃‍♀️","Venky"],["🛺🎓👨‍🏫","Sir"],["👩‍🍳🎤👶❓","Miss Shetty Mr Polishetty"],["🕵️‍♂️📁🔍","Agent Sai Srinivasa Athreya"]]},"kids":{"rid":[["What has hands but cannot clap?","A clock"],["What has a face and two hands but no arms or legs?","A clock or watch"],["What gets wetter the more it dries?","A towel"],["What has many keys but cannot open a door?","A piano"],["What has a neck but no head?","A bottle"],["What has one eye but cannot see?","A needle"],["What has teeth but cannot bite?","A comb"],["What has legs but cannot walk?","A table"],["What goes up but never comes down?","Your age"],["What has to be broken before you can use it?","An egg"],["I am tall when I am young and short when I am old. What am I?","A candle"],["What month has 28 days?","All of them"],["What can you catch but not throw?","A cold"],["What has words but never speaks?","A book"],["What runs but never walks?","Water (a river)"],["What has a thumb and four fingers but is not alive?","A glove"],["What building has the most stories?","A library"],["What can travel around the world while staying in a corner?","A stamp"],["What has a head and a tail but no body?","A coin"],["What gets bigger the more you take away from it?","A hole"],["What has ears but cannot hear?","A cornfield"],["What is full of holes but still holds water?","A sponge"],["What goes up when the rain comes down?","An umbrella"],["What has four wheels and flies?","A garbage truck"],["What kind of room has no doors or windows?","A mushroom"],["What has a ring but no finger?","A telephone"],["What belongs to you but other people use it more?","Your name"],["What can you break just by saying its name?","Silence"],["What has cities but no houses, and rivers but no water?","A map"],["Where does today come before yesterday?","In the dictionary"],["What is so easy to lift but hard to throw far?","A feather"],["What has a bottom at the top?","Your legs"],["What kind of band never plays music?","A rubber band"],["What has a bed but never sleeps?","A river"],["What comes down but never goes up?","Rain"],["What is black when clean and white when dirty?","A chalkboard"],["What has branches but no leaves or fruit?","A bank"],["The more you take, the more you leave behind. What are they?","Footsteps"],["What can fill a room but takes up no space?","Light"],["What is always in front of you but cannot be seen?","The future"],["What has 13 hearts but no other organs?","A deck of cards"],["What kind of key opens a banana?","A monkey"],["What has stripes and lives in the jungle, and likes to roar?","A tiger"],["I fall in winter and no two of me look alike. What am I?","A snowflake"],["I follow you all day but disappear in the dark. What am I?","Your shadow"],["I have a shell and carry my home on my back very slowly. What am I?","A snail or turtle"],["I am yellow and you peel me before eating. What am I?","A banana"],["I have pages and a spine but I am not a person. What am I?","A book"],["You buy me to eat but never eat me. What am I?","A plate"],["What has a tongue but cannot taste?","A shoe"]],"tf":[["A spider has eight legs.","True"],["The Sun is a star.","True"],["Penguins can fly through the air.","False, they swim"],["A group of lions is called a pride.","True"],["Sharks are mammals.","False, they are fish"],["There are seven continents.","True"],["Water freezes at 32 degrees Fahrenheit.","True"],["The Pacific is the largest ocean.","True"],["Bats are birds.","False, they are mammals"],["An octopus has three hearts.","True"],["The capital of the United States is New York City.","False, it is Washington, D.C."],["A year on Earth has 12 months.","True"],["Tomatoes grow underground.","False, they grow on plants above ground"],["The Statue of Liberty was a gift from France.","True"],["A triangle has four sides.","False, it has three"],["Caterpillars turn into butterflies or moths.","True"],["The Moon makes its own light.","False, it reflects sunlight"],["Alaska is the largest US state by area.","True"],["Dolphins breathe air.","True"],["Frogs begin life as tadpoles.","True"],["There are 50 stars on the American flag.","True"],["An adult human has 206 bones.","True"],["Saturn is the closest planet to the Sun.","False, Mercury is"],["Giraffes have long necks.","True"],["A baby kangaroo is called a joey.","True"],["Honey is made by ants.","False, bees make it"],["The Grand Canyon is in Arizona.","True"],["A square has four equal sides.","True"],["Fish breathe using gills.","True"],["Elephants are the largest land animals.","True"],["The blue whale is smaller than an elephant.","False, it is far bigger"],["Plants need sunlight to make food.","True"],["Polar bears live at the South Pole.","False, they live in the Arctic"],["A leap year has 366 days.","True"],["Mount Everest is in Africa.","False, it is in Asia"],["A hexagon has six sides.","True"],["Cows lay eggs.","False"],["George Washington was the first US president.","True"],["Sound can travel through empty space.","False"],["Owls can turn their heads all the way around in a full circle.","False, about three quarters of the way"],["Thanksgiving in the US is in November.","True"],["A dozen means twelve.","True"],["The heart pumps blood.","True"],["Snakes have eyelids.","False"],["Sankranti is a harvest festival.","True"],["Idli is deep fried.","False, it is steamed"],["India's national bird is the peacock.","True"],["The Charminar is in Hyderabad.","True"],["Ugadi is the Telugu New Year.","True"],["Mangoes grow on trees.","True"]],"odd":[["Apple, Banana, Carrot, Grape","Carrot: the others are fruits"],["Dog, Cat, Hamster, Shark","Shark: the others are common house pets"],["Red, Blue, Circle, Green","Circle: it is a shape"],["Car, Bus, Truck, Boat","Boat: it travels on water"],["Eagle, Parrot, Penguin, Tiger","Tiger: it is not a bird"],["Monday, Friday, June, Sunday","June: it is a month"],["Square, Triangle, Purple, Oval","Purple: it is a color"],["2, 4, 7, 8","7: it is odd"],["Soccer, Tennis, Chess, Basketball","Chess: no ball"],["Piano, Guitar, Drum, Spoon","Spoon: not an instrument"],["Mars, Venus, Moon, Jupiter","Moon: it is not a planet"],["Milk, Juice, Water, Bread","Bread: you do not drink it"],["Eye, Ear, Nose, Shoe","Shoe: not part of the body"],["Rose, Tulip, Oak, Daisy","Oak: it is a tree"],["Lion, Cheetah, Leopard, Zebra","Zebra: it is not a big cat"],["Texas, Florida, Chicago, Ohio","Chicago: it is a city"],["Pencil, Crayon, Marker, Eraser","Eraser: it removes marks"],["Whale, Dolphin, Seal, Salmon","Salmon: it is not a mammal"],["Winter, Summer, Rainbow, Spring","Rainbow: not a season"],["Shirt, Pants, Jacket, Pillow","Pillow: you do not wear it"],["Ant, Bee, Spider, Butterfly","Spider: it is not an insect"],["Pizza, Burger, Taco, Fork","Fork: not food"],["Sofa, Chair, Bed, Window","Window: not furniture"],["Doctor, Teacher, Firefighter, Hospital","Hospital: it is a place"],["5, 10, 15, 18","18: not a multiple of five"],["Potato, Onion, Carrot, Strawberry","Strawberry: it is a fruit"],["Hammer, Saw, Screwdriver, Banana","Banana: not a tool"],["Canada, Mexico, India, Europe","Europe: it is a continent"],["Cow, Goat, Sheep, Crocodile","Crocodile: not a farm animal"],["Snow, Ice, Frost, Fire","Fire: it is hot"],["Saturday, Tuesday, Thursday, Holiday","Holiday: not a day of the week"],["Helicopter, Airplane, Rocket, Bicycle","Bicycle: it does not fly"],["Cup, Plate, Bowl, Sock","Sock: not for the table"],["Laugh, Smile, Giggle, Cry","Cry: the others are happy"],["Lemon, Lime, Orange, Cucumber","Cucumber: not a citrus fruit"],["North, South, East, Up","Up: not a compass direction"],["Kitten, Puppy, Calf, Horse","Horse: the others are babies"],["A, E, B, O","B: it is not a vowel"],["Frog, Toad, Newt, Lizard","Lizard: it is a reptile"],["Gold, Silver, Iron, Wood","Wood: not a metal"],["Idli, Dosa, Vada, Cupcake","Cupcake: not a South Indian tiffin"],["Diya, Sparkler, Candle, Umbrella","Umbrella: it gives no light"],["January, March, April, Autumn","Autumn: it is a season"],["Jump, Run, Hop, Sleep","Sleep: you stay still"],["Spider-Man, Batman, Superman, Pinocchio","Pinocchio: not a superhero"],["Violin, Flute, Trumpet, Paintbrush","Paintbrush: not an instrument"],["Desert, Forest, Jungle, Computer","Computer: not a place in nature"],["Butter, Cheese, Yogurt, Rice","Rice: not made from milk"],["10, 20, 30, 35","35: not a multiple of ten"],["Nose, Mouth, Eyes, Knees","Knees: not on the face"]],"jum":[["A E P L P","APPLE"],["N B A A N A","BANANA"],["R O G A E N","ORANGE"],["O N G A M","MANGO"],["O C L O S H","SCHOOL"],["N E P I L C","PENCIL"],["E A R T C H E","TEACHER"],["E R I N F D","FRIEND"],["Y L I A M F","FAMILY"],["E S U H O","HOUSE"],["D I N W W O","WINDOW"],["E R A D N G","GARDEN"],["E W O R L F","FLOWER"],["L P E N T A","PLANET"],["R T K E C O","ROCKET"],["K E O Y N M","MONKEY"],["T R G I E","TIGER"],["A R T B B I","RABBIT"],["T U T E R L","TURTLE"],["I H L O D P N","DOLPHIN"],["P T L A E H N E","ELEPHANT"],["I A F E R G F","GIRAFFE"],["P G E N U I N","PENGUIN"],["P Y P P U","PUPPY"],["N E T T K I","KITTEN"],["I Z P Z A","PIZZA"],["E I O O C K","COOKIE"],["G U E R B R","BURGER"],["N D O O L E","NOODLE"],["E E E C S H","CHEESE"],["R S E C C O","SOCCER"],["S L E A A B B L","BASEBALL"],["Y O C K E H","HOCKEY"],["G R I U T A","GUITAR"],["N P I O A","PIANO"],["E U M M R S","SUMMER"],["T R N E I W","WINTER"],["N S G I R P","SPRING"],["N W R A O I B","RAINBOW"],["C L U O D","CLOUD"],["N O A W S N M","SNOWMAN"],["L I A Y H D O","HOLIDAY"],["L O O B A L N","BALLOON"],["A C L N D E","CANDLE"],["R E T S E P N","PRESENT"],["Y P A T R","PARTY"],["O D G N R A","DRAGON"],["S A T E C L","CASTLE"],["O O B R T","ROBOT"],["A T E R P I","PIRATE"]],"say":[["Raju says, touch your nose.",null],["Raju says, hop on one foot.",null],["Raju says, clap three times.",null],["Raju says, spin around once.",null],["Raju says, touch your toes.",null],["Flap your arms like a bird.",null],["Raju says, roar like a lion.",null],["Raju says, pat your head.",null],["Raju says, rub your tummy.",null],["Raju says, jump two times.",null],["Wave to someone.",null],["Raju says, make a silly face.",null],["March in place.",null],["Raju says, stretch up high.",null],["Raju says, sit down.",null],["Stand up.",null],["Meow like a cat.",null],["Bark like a dog.",null],["Raju says, blink five times.",null],["Raju says, hide your eyes.",null],["Touch your left ear.",null],["Raju says, raise your right hand.",null],["Raju says, walk like a penguin.",null],["Raju says, swim in the air.",null],["Raju says, strum a pretend guitar.",null],["Raju says, take a bow.",null],["Freeze like a statue.",null],["Raju says, do your best dance.",null],["Count to five out loud.",null],["Raju says, give yourself a hug.",null],["Shake hands with a neighbor.",null],["Balance on one leg.",null],["Wiggle your fingers.",null],["Nod your head.",null],["Raju says, shake your head.",null],["Raju says, touch your knees.",null],["Raju says, put your hands on your hips.",null],["Raju says, pretend to sleep.",null],["Drive a pretend car.",null],["Raju says, brush pretend teeth.",null],["Raju says, eat a pretend ice cream.",null],["Fly like a superhero.",null],["Raju says, hop like a bunny.",null],["Raju says, stomp like a dinosaur.",null],["Whisper your name.",null],["Raju says, sing one line of Happy Birthday.",null],["Make a heart with your hands.",null],["Raju says, touch something blue.",null],["Raju says, give a thumbs up.",null],["Raju says, say Happy New Year.",null]],"who":[["Elephant",["I am very big and gray.","I have large floppy ears.","I have a long trunk."]],["Giraffe",["I eat leaves from tall trees.","I have brown patches.","My neck is very long."]],["Penguin",["I am a bird but I cannot fly.","I waddle and slide on ice.","I look like I wear a tuxedo."]],["Kangaroo",["I live in Australia.","I carry my baby in a pouch.","I hop on strong back legs."]],["Lion",["I live in a group.","Males have a shaggy mane.","I am called king of the jungle."]],["Frog",["I start life in water.","I have long jumping legs.","I say ribbit."]],["Owl",["I stay awake at night.","I have big round eyes.","I say hoot."]],["Dolphin",["I am very smart.","I leap out of the sea.","I breathe through a blowhole."]],["Zebra",["I look a bit like a horse.","I live in Africa.","I have black and white stripes."]],["Camel",["I can go long without water.","I walk on hot sand.","I have one or two humps."]],["Panda",["I live in China.","I love bamboo.","I am a black and white bear."]],["Snake",["I have no legs.","I shed my skin.","I hiss."]],["Bee",["I visit flowers.","I live in a hive.","I make honey."]],["Butterfly",["I was once a caterpillar.","I came out of a chrysalis.","I have colorful wings."]],["Cow",["I live on a farm.","I give milk.","I say moo."]],["Firefighter",["I wear a helmet.","I drive a big red truck.","I put out fires."]],["Doctor",["I wear a stethoscope.","I check your heartbeat.","I help you when you are sick."]],["Teacher",["I work at a school.","I check homework.","I help you learn in class."]],["Chef",["I work in a kitchen.","I often wear a tall white hat.","I cook meals for people."]],["Astronaut",["I wear a special suit.","I float without gravity.","I travel to space."]],["Pilot",["I wear a uniform and a cap.","I sit in a cockpit.","I fly airplanes."]],["Dentist",["I use a tiny mirror.","I tell you to floss.","I look after your teeth."]],["Farmer",["I wake up early.","I drive a tractor.","I grow crops."]],["Mail carrier",["I walk or drive every day.","I carry a big bag.","I deliver letters."]],["Santa Claus",["I wear red.","I have a white beard.","I ride a sleigh."]],["Mickey Mouse",["I am a cartoon character.","I have big round black ears.","My friend is Minnie."]],["Elsa",["I am a queen in a movie.","My sister is Anna.","I have ice powers."]],["Spider-Man",["I wear red and blue.","I live in New York.","I shoot webs."]],["Simba",["I am a cartoon animal.","My father is Mufasa.","I am the Lion King."]],["Nemo",["I am a small orange fish.","I have one little fin.","My dad searches the ocean for me."]],["Olaf",["I love warm hugs.","I have a carrot nose.","I am a snowman from Frozen."]],["Harry Potter",["I wear round glasses.","I have a lightning scar.","I go to Hogwarts."]],["Hanuman",["I am very strong and loyal.","I can leap across the ocean.","I carried a mountain to save Lakshmana."]],["Ganesha",["I love sweets.","My ride is a mouse.","I have an elephant head."]],["Banana",["I grow in bunches.","Monkeys like me.","I am long and yellow."]],["Watermelon",["I am big and heavy.","I am green outside.","I am red inside with seeds."]],["Ice cream",["I come in many flavors.","I can sit in a cone.","I melt in the sun."]],["Pizza",["I am usually round.","I have cheese on top.","I am cut into slices."]],["Dosa",["I am made from batter.","I am thin and crispy.","I am often served with chutney."]],["Popcorn",["I start as a hard kernel.","I burst when heated.","People eat me at the movies."]],["Bicycle",["I have no engine.","You pedal me.","I have two wheels."]],["School bus",["I am long.","I stop with flashing lights.","I am yellow and take children to class."]],["Airplane",["I have wings but no feathers.","I leave from an airport.","I carry people through the sky."]],["Train",["I can be very long.","I stop at stations.","I run on tracks."]],["Refrigerator",["I stand in the kitchen.","I hum quietly.","I keep your food cold."]],["Clock",["I hang on many walls.","I have numbers.","I tell the time."]],["Umbrella",["I fold up.","I have a handle.","I keep you dry in rain."]],["Toothbrush",["I am small and thin.","I have bristles.","You use me on your teeth."]],["Kite",["I need wind.","I am tied to a string.","People fly me at Sankranti."]],["Snowman",["I appear in winter.","I often wear a scarf.","I am built from balls of snow."]]]}};
+const G={jeo:['','Telugu Jeopardy','❓','#7b3ff2','#3a1c99','50 questions on two boards.'],
+feud:['','Family Feud','👨‍👩‍👧‍👦','#e8416f','#8e1848','Guess the popular answers before three strikes.'],
+char:['','Dumb charades','🎭','#f2762e','#a8330f','Act it out in 90 seconds, no talking.'],
+sam:['','Finish the proverb','📜','#b8860b','#6e4300','Say how the saying ends.'],
+emo:['','Emoji movies','🎬','#2f6fed','#17348c','Name the film from emoji clues.'],
+ant:['','Antakshari','🎤','#c23fbf','#66196f','Sing from the letter in 30 seconds.']};
+const KG={rid:['','Riddle time','🧩','#7b3ff2','#3a1c99','Solve the riddle.'],
+tf:['','True or false','✅','#0f9d8a','#075a5c','Is it true? Shout your answer.'],
+odd:['','Odd one out','🔍','#e8416f','#8e1848','Find the one that does not belong.'],
+jum:['','Word jumble','🔤','#2f6fed','#17348c','Unscramble the letters.'],
+say:['','Raju says','🙋','#f2762e','#a8330f','Move only when Raju says so.'],
+who:['','Who am I?','🕵️','#c23fbf','#66196f','Guess from three clues.']};
+const PROMPT={rid:'Solve the riddle',tf:'True or false?',odd:'Which one does not belong?',jum:'Unscramble the word',say:'Listen to the host!',who:'Who or what am I?'};
+const gamesFor=a=>a==='kids'?KG:G, info=k=>KG[k]||G[k];
+const LET='A Aa E Ka Ga Cha Ja Ta Da Na Pa Ba Ma Ya Ra La Va Sa Ha'.split(' ');
+const order=n=>shuffle([...Array(n).keys()]);
+
+/* ---------- shared helpers ---------- */
+let role='',S,screen=null,db=null,chan=null,seenFx=null;
+try{chan=new BroadcastChannel('tny27')}catch(e){}
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const freshAge=a=>a==='kids'?{open:null,deck:Object.fromEntries(Object.keys(KG).map(k=>[k,{o:order(D.kids[k].length),i:0,show:false,clue:1}]))}:({used:[],board:0,fr:0,open:null,feud:{open:[],x:0,given:null},movie:null,md:[],deck:{sam:{o:order(D[a].P.length),i:0,show:false},emo:{o:order(D[a].E.length),i:0,show:false}}});
+S=load('tny27v4');
+if(!S){const old=load('tny27v3')||load('tny27h')||{};S={teams:old.teams||[{n:'Team 1',p:0},{n:'Team 2',p:0}],age:'adults',view:'home',fx:0,timer:null,letter:'',won:false,per:{kids:freshAge('kids'),adults:freshAge('adults')}}}
+let A,J,F,M,P,E;
+function useAge(){({J,F,M,P,E}=D[S.age]);A=S.per[S.age]}
+useAge();
+const bank=()=>F[A.fr][1].reduce((t,a,i)=>t+(A.feud.open[i]?a[1]:0),0);
+
+/* ---------- what players are allowed to see ---------- */
+function publicView(){const v=S.view,o={ver:4,at:Date.now(),view:v,age:S.age,teams:S.teams,fx:S.fx,timer:S.timer};
+if(v==='jeo'){o.used=A.used;o.board=A.board;if(A.open){const [k,r]=A.open.id,q=J[k][1][r];o.q={cat:J[k][0],val:(r+1)*100,q:q[0],a:A.open.show?q[1]:null}}}
+if(v==='feud'){const f=F[A.fr];o.f={n:A.fr+1,of:F.length,q:f[0],slots:f[1].map((a,i)=>A.feud.open[i]?a:null),bank:bank(),x:A.feud.x}}
+if(v==='char')o.movie=A.movie&&A.movie.show?A.movie.m:null;
+if(v==='sam'||v==='emo'){const d=A.deck[v],it=(v==='sam'?P:E)[d.o[d.i]];o.c={q:it[0],a:d.show?it[1]:null,n:d.i+1,of:d.o.length}}
+if(v==='ant')o.letter=S.letter;
+if(KG[v]){const d=A.deck[v],it=D.kids[v][d.o[d.i]];o.k={n:d.i+1,of:d.o.length,a:null};
+if(v==='who')o.k.clues=it[1].slice(0,d.clue);else if(v!=='say')o.k.q=it[0];
+if(d.show)o.k.a=v==='who'?it[0]:it[1]}
+return o}
+
+let busy=false,pending=null;
+async function flush(){if(busy||!db||pending===null)return;busy=true;const json=pending;pending=null;
+try{await db.doc('game/screen').set({json});status('live')}catch(e){status('denied')}
+busy=false;setTimeout(flush,150)}
+function send(){const json=JSON.stringify(publicView());store('tny27p',json);chan?.postMessage(json);pending=json;flush()}
+function status(k){const el=$('#sync');if(!el)return;el.textContent={live:'● Players screens are updating on any device',local:'● Updating player tabs in this browser only',denied:'▲ Other devices are not updating. Only the page owner and editors can host.',wait:'● Connecting…'}[k]}
+function up(){store('tny27v4',S);send();render()}
+function add(i,v){S.teams[i].p+=v}
+
+/* ---------- timer and fireworks ---------- */
+const startTimer=s=>S.timer={end:Date.now()+s*1000};
+setInterval(()=>{const t=(role==='host'?S:screen)?.timer;document.querySelectorAll('.clock').forEach(el=>{if(!t){el.textContent='';return}const s=Math.ceil((t.end-Date.now())/1000);el.textContent=s>0?s:'⏰ Time up!'})},250);
+const NY=new Date(2027,0,1);let wasBefore=Date.now()<NY;
+function tick(){const d=NY-Date.now();if(d<=0){$('#count').textContent='🎆 Welcome 2027!';if(wasBefore){wasBefore=false;fireworks()}return}
+const s=d/1000|0;$('#count').innerHTML=[[s/86400|0,'','days'],[(s/3600|0)%24,'','hours'],[(s/60|0)%60,'','minutes'],[s%60,'','seconds']].map(u=>`<div><b>${u[0]}</b><small>${bi(u[1],u[2])}</small></div>`).join('')}
+setInterval(tick,1000);tick();
+function fireworks(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let Q=[],f=0;
+(function run(){if(f%18===0&&f<150){const cx=Math.random()*c.width,cy=Math.random()*c.height*.6,col=['#ffbe2e','#ff5c7a','#2ec4a9','#fff6e6'][f/18%4];for(let i=0;i<70;i++){const a=i/70*7,v=1+Math.random()*4;Q.push({x:cx,y:cy,u:Math.cos(a)*v,v:Math.sin(a)*v,l:60,col})}}
+x.clearRect(0,0,c.width,c.height);Q=Q.filter(p=>p.l-->0);Q.forEach(p=>{p.x+=p.u;p.y+=p.v;p.v+=.05;x.globalAlpha=p.l/60;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)});
+if(++f<230)requestAnimationFrame(run);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ---------- host panel ---------- */
+const btn=(act,label,arg='',cls='')=>`<button data-act="${act}" data-arg="${arg}" class="${cls}">${label}</button>`;
+const teamRow=(act,label)=>`<div class="row mid">${S.teams.map((t,i)=>btn(act,label+' '+esc(t.n),i)).join('')}</div>`;
+const answer=a=>`<div class="key"><small>ANSWER (only you see this)</small>${a}</div>`;
+const tabs=()=>`<div class="row mid tabs">${[0,1].map(b=>btn('board','Board '+(b+1),b,A.board===b?'go':'')).join('')}</div>`;
+function jboard(cats,used,b,host){const c5=cats.slice(b*5,b*5+5);return `<div class="jwrap"><div class="j">${c5.map(c=>`<h3>${esc(c[0])}</h3>`).join('')}${[0,1,2,3,4].map(r=>c5.map((c,n)=>{const id=(b*5+n)+'-'+r;return `<button ${host?`data-act="ask" data-arg="${id}"`:'disabled'} class="${used.includes(id)?'used':''}">${(r+1)*100}${host?`<small>${esc(c[1][r][1])}</small>`:''}</button>`}).join('')).join('')}</div></div>`}
+function hostGame(v){
+if(v==='home')return `<p class="mid">Choose a game for ${S.age==='kids'?'the kids':'the adults'}. Players screens follow you.</p><div class="row mid">${Object.entries(gamesFor(S.age)).map(([k,g])=>btn('go',g[2]+' '+g[1],k)).join('')}</div>`;
+if(KG[v]){const d=A.deck[v],it=D.kids[v][d.o[d.i]],pts=v==='who'?(4-d.clue)*100:100;
+const body=v==='who'?it[1].map((c,n)=>`<div class="q ${n<d.clue?'':'unseen'}">${n+1}. ${esc(c)}</div>`).join(''):`<div class="${v==='say'||v==='jum'?'big':'q'}">${esc(it[0])}</div>`;
+const ans=v==='say'?'<p>Read it aloud. Players who move without “Raju says” are out.</p>':answer(esc(v==='who'?it[0]:it[1]));
+return `<div class="panel"><p>${d.i+1} / ${d.o.length}</p>${body}${ans}<div class="row mid">${v==='who'&&d.clue<3?btn('clue','Next clue'):''}${v==='say'?'':btn('flip','Show answer to players','','go')}${btn('nextc','Next','',v==='say'?'go':'')}</div><p>${v==='say'?'Point for a team':'Correct'}</p>${teamRow('card','+'+pts)}</div>`}
+if(v==='jeo'){let h='';if(A.open){const [k,r]=A.open.id,q=J[k][1][r],val=(r+1)*100;h=`<div class="panel"><div>${esc(J[k][0])} · ${val}</div><div class="q">${esc(q[0])}</div>${answer(esc(q[1]))}<div class="row mid">${btn('reveal',A.open.show?'Answer is showing':'Show answer to players','','go')}</div><p>Correct</p>${teamRow('right','✔ +'+val)}<p>Wrong</p>${teamRow('wrong','✘ −'+val)}<div class="row mid">${btn('closeq','Back to board')}</div></div>`}
+return h+tabs()+jboard(J,A.used,A.board,true)}
+if(v==='feud'){const f=F[A.fr];return `<div class="panel"><div>Round ${A.fr+1} / ${F.length}</div><div class="q">${esc(f[0])}</div><p>Tap an answer to show it to players.</p><div class="grid">${f[1].map((a,i)=>`<button class="ans ${A.feud.open[i]?'shown':''}" data-o="1" data-act="slot" data-arg="${i}"><span>${A.feud.open[i]?'👁 ':''}${esc(a[0])}</span><b>${a[1]}</b></button>`).join('')}</div><div class="strikes">${'✘ '.repeat(A.feud.x)}</div><div class="a">Round points: ${bank()}${A.feud.given!==null?' ✔ awarded':''}</div>${teamRow('award','Award to')}<div class="row mid">${btn('prevr','Previous round')}${btn('strike','Wrong answer ✘')}${btn('nextr','Next round','','go')}</div></div>`}
+if(v==='char'){const m=A.movie;return `<div class="panel"><p>Show this screen to the actor only. Players see it only when you reveal it.</p>${m?answer(esc(m.m)):''}<div class="q clock"></div><div class="row mid">${btn('newm',S.age==='kids'?'New thing to act':'New film','','go')}${btn('t90','Start 90 seconds')}${btn('showm','Reveal to players')}</div><p>Guessed it</p>${teamRow('guess','+100')}<p>${m?50-A.md.length:0} of 50 drawn</p></div>`}
+if(v==='sam'||v==='emo'){const d=A.deck[v],it=(v==='sam'?P:E)[d.o[d.i]];return `<div class="panel"><p>${d.i+1} / ${d.o.length}</p><div class="big">${esc(it[0])}</div>${answer(esc(it[1]))}<div class="row mid">${btn('flip','Show answer to players','','go')}${btn('nextc','Next')}</div>${teamRow('card','+100')}</div>`}
+if(v==='ant')return `<div class="panel"><div class="big">${S.letter||'?'}</div><div class="q clock"></div><div class="row mid">${btn('letter','New letter and start 30 seconds','','go')}</div>${teamRow('sang','+50')}</div>`;
+return ''}
+
+const ACT={
+age:a=>{S.age=a;S.view='home';S.timer=null;S.letter='';useAge()},
+clue:()=>{A.deck.who.clue++},
+go:k=>{S.view=k;S.timer=null;A.open=null},
+board:b=>{A.board=+b;A.open=null},
+ask:a=>{A.open={id:a.split('-').map(Number),show:false,tried:[]};scrollTo(0,0)},
+reveal:()=>A.open.show=true,
+right:i=>{const [k,r]=A.open.id;add(i,(r+1)*100);A.used.push(k+'-'+r);A.open=null},
+wrong:i=>{if(A.open.tried.includes(i))return;A.open.tried.push(i);add(i,-(A.open.id[1]+1)*100)},
+closeq:()=>{if(A.open.show)A.used.push(A.open.id.join('-'));A.open=null},
+slot:i=>{A.feud.open[i]=!A.feud.open[i]},
+strike:()=>A.feud.x=(A.feud.x+1)%4,
+award:i=>{if(A.feud.given===null&&bank()){A.feud.given=+i;add(i,bank())}},
+nextr:()=>{A.fr=(A.fr+1)%F.length;A.feud={open:[],x:0,given:null}},
+prevr:()=>{A.fr=(A.fr+F.length-1)%F.length;A.feud={open:[],x:0,given:null}},
+newm:()=>{if(!A.md.length)A.md=order(M.length);A.movie={m:M[A.md.pop()],show:false,done:false};S.timer=null},
+t90:()=>startTimer(90),
+showm:()=>{if(A.movie){A.movie.show=true;S.timer=null}},
+guess:i=>{if(A.movie&&!A.movie.done){A.movie.done=A.movie.show=true;S.timer=null;add(i,100)}},
+flip:()=>{A.deck[S.view].show=true},
+nextc:()=>{const d=A.deck[S.view];d.i=(d.i+1)%d.o.length;d.show=false;d.done=false;d.clue=1},
+card:i=>{const d=A.deck[S.view];if(!d.done){d.done=true;add(i,S.view==='who'?(4-d.clue)*100:100)}},
+letter:()=>{S.letter=LET[Math.random()*LET.length|0];S.won=false;startTimer(30)},
+sang:i=>{if(S.letter&&!S.won){S.won=true;S.timer=null;add(i,50)}},
+pts:a=>{const [i,v]=a.split(':').map(Number);add(i,v)},
+addT:()=>{if(S.teams.length<4)S.teams.push({n:'Team '+(S.teams.length+1),p:0})},
+remT:()=>{if(S.teams.length>2)S.teams.pop()},
+boom:()=>{S.fx=Date.now();fireworks()},
+reset:()=>{if(!S.sureR){S.sureR=true;return}S.sureR=false;S.teams.forEach(t=>t.p=0);S.per={kids:freshAge('kids'),adults:freshAge('adults')};useAge()}};
+
+/* ---------- players screen ---------- */
+function playerGame(o){const v=o.view;
+if(v==='home')return `<p class="mid big2">The next game is coming up</p><div id="home">${Object.values(gamesFor(o.age)).map(g=>`<div class="tile" style="--c1:${g[3]};--c2:${g[4]}"><i aria-hidden="true">${g[2]}</i><h2>${esc(g[1])}</h2><p>${g[5]}</p></div>`).join('')}</div>`;
+if(KG[v]&&o.k)return `<div class="panel"><p class="big2">${PROMPT[v]}</p>${v==='who'?o.k.clues.map((c,n)=>`<div class="q huge">${n+1}. ${esc(c)}</div>`).join(''):`<div class="big">${v==='say'?'🙋':esc(o.k.q)}</div>`}${o.k.a?`<div class="a huge">${esc(o.k.a)}</div>`:''}<p>${esc(o.k.n)} / ${esc(o.k.of)}</p></div>`;
+if(v==='jeo'){if(o.q)return `<div class="panel"><div>${esc(o.q.cat)} · ${esc(o.q.val)}</div><div class="q huge">${esc(o.q.q)}</div>${o.q.a?`<div class="a huge">${esc(o.q.a)}</div>`:''}</div>`;
+const b=o.board?1:0;return `<p class="mid">Board ${b+1} of 2</p>`+jboard(D[o.age==='kids'?'kids':'adults'].J,o.used,b,false)}
+if(v==='feud')return `<div class="panel"><div>Round ${esc(o.f.n)} / ${esc(o.f.of)}</div><div class="q huge">${esc(o.f.q)}</div><div class="grid">${o.f.slots.map((a,i)=>a?`<div class="slot"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`:`<div class="slot hid">${i+1}</div>`).join('')}</div><div class="strikes">${'✘ '.repeat(Math.min(3,o.f.x|0))}</div><div class="a">Round points: ${esc(o.f.bank)}</div></div>`;
+if(v==='char')return `<div class="panel"><p class="big2">Watch the actor and guess</p><div class="big">${o.movie?esc(o.movie):'🎭'}</div><div class="q huge clock"></div></div>`;
+if(v==='sam'||v==='emo')return `<div class="panel"><p class="big2">${v==='sam'?'Complete the proverb':'Name the film'}</p><div class="big">${esc(o.c.q)}</div>${o.c.a?`<div class="a huge">${esc(o.c.a)}</div>`:''}<p>${esc(o.c.n)} / ${esc(o.c.of)}</p></div>`;
+if(v==='ant')return `<div class="panel"><p class="big2">Sing a song that starts with this sound</p><div class="big">${esc(o.letter||'?')}</div><div class="q huge clock"></div></div>`;
+return ''}
+
+/* ---------- render ---------- */
+function scores(teams){const box=$('#teams'),host=role==='host';
+if(box.dataset.k!==role+teams.length){box.dataset.k=role+teams.length;box.innerHTML=teams.map((t,i)=>`<div class="team">${host?`<input id="tn${i}" data-i="${i}" aria-label="Team name">`:`<div class="tname"></div>`}<b></b>${host?`<div class="row mid">${btn('pts','−50',i+':-50')}${btn('pts','+50',i+':50')}</div>`:''}</div>`).join('')}
+[...box.children].forEach((d,i)=>{const n=d.firstChild;if(host){if(document.activeElement!==n)n.value=teams[i].n}else n.textContent=teams[i].n;d.querySelector('b').textContent=teams[i].p})}
+function render(){if(!role)return;const o=role==='host'?S:screen;
+if(o&&role==='host'&&o.view!=='home'&&!gamesFor(o.age)[o.view]){o.view='home'}
+if(!o){$('#stage').innerHTML='<p class="mid big2">Waiting for the host…</p>';return}
+scores(o.teams);document.body.classList.toggle('playing',o.view!=='home');
+$('#age').textContent=o.age==='kids'?'🧒 Kids':'🧑 Adults';
+document.querySelectorAll('[data-act=age]').forEach(b=>b.classList.toggle('go',b.dataset.arg===S.age));
+const g=info(o.view);$('#stage').innerHTML=(g?`<h2 class="mid gt">${bi(g[0],g[1])}</h2>`:'')+(role==='host'?hostGame(o.view):playerGame(o));
+if(role==='host'){$('[data-act=reset]').textContent=S.sureR?'Tap again to reset':'Reset scores'}}
+function apply(json){if(role!=='players')return;let o;try{o=JSON.parse(json)}catch(e){return}
+if(o.ver!==4)return;
+if(screen&&o.at<screen.at)return;screen=o;if(seenFx!==null&&o.fx!==seenFx)fireworks();seenFx=o.fx;render()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,x=b.dataset.arg;
+if(role!=='host')return;if(a!=='reset')S.sureR=false;ACT[a](x);up()});
+document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined){S.teams[e.target.dataset.i].n=e.target.value;store('tny27v4',S);send()}});
+
+function route(){const h=location.hash.slice(1);role=h==='host'||h==='players'?h:'';
+document.body.classList.toggle('host',role==='host');document.body.classList.toggle('players',role==='players');
+$('#pick').hidden=!!role;$('#app').hidden=!role;
+if(!role){document.body.classList.remove('playing');return}
+$('#stage').innerHTML='';$('#teams').dataset.k='';
+if(role==='host'){render();send();status(db?'wait':'local')}else{screen=screen||null;const c=load('tny27p');render();if(c)apply(c)}}
+addEventListener('hashchange',route);
+if(chan)chan.onmessage=e=>apply(e.data);
+addEventListener('storage',e=>{if(e.key==='tny27p')apply(load('tny27p'))});
+route();
+(async()=>{try{db=await window.claude?.use('db')}catch(e){}
+if(!db){if(role==='host')status('local');return}
+db.doc('game/screen').onSnapshot(s=>{if(s.exists)apply(s.data().json)},()=>{});
+if(role==='host')send()})();
+</script>
+</body>
+</html>
